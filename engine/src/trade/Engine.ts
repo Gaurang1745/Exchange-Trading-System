@@ -1,9 +1,9 @@
 import fs from "fs";
 import { RedisManager } from "../RedisManager";
 import { ORDER_UPDATE, TRADE_ADDED } from "../types/index";
-import { CANCEL_ORDER, CREATE_ORDER, GET_DEPTH, GET_OPEN_ORDERS, MessageFromApi, ON_RAMP } from "../types/fromApi";
+import { CANCEL_ORDER, CREATE_ORDER, GET_BALANCE, GET_DEPTH, GET_OPEN_ORDERS, MessageFromApi, ON_RAMP } from "../types/fromApi";
 import { Fill, Order, Orderbook } from "./Orderbook";
-export const BASE_CURRENCY = "INR";
+export const BASE_CURRENCY = "USDC";
 
 interface UserBalance {
     [key: string]: {
@@ -31,7 +31,7 @@ export class Engine {
             this.orderbooks = snapshotSnapshot.orderbooks.map((o: any) => new Orderbook(o.baseAsset, o.bids, o.asks, o.lastTradeId, o.currentPrice));
             this.balances = new Map(snapshotSnapshot.balances);
         } else {
-            this.orderbooks = [new Orderbook(`TATA`, [], [], 0, 0)];
+            this.orderbooks = [new Orderbook(`SOL`, [], [], 0, 0)];
             this.setBaseBalances();
         }
         setInterval(() => {
@@ -126,16 +126,22 @@ export class Engine {
                 break;
             case GET_OPEN_ORDERS:
                 try {
-                    const openOrderbook = this.orderbooks.find(o => o.ticker() === message.data.market);
-                    if (!openOrderbook) {
-                        throw new Error("No orderbook found");
+                    let allOpenOrders: any[] = [];
+                    if (message.data.market) {
+                        const openOrderbook = this.orderbooks.find(o => o.ticker() === message.data.market);
+                        if (openOrderbook) {
+                            allOpenOrders = openOrderbook.getOpenOrders(message.data.userId).map(o => ({ ...o, market: openOrderbook.ticker() }));
+                        }
+                    } else {
+                        for (const ob of this.orderbooks) {
+                            const orders = ob.getOpenOrders(message.data.userId).map(o => ({ ...o, market: ob.ticker() }));
+                            allOpenOrders.push(...orders);
+                        }
                     }
-                    const openOrders = openOrderbook.getOpenOrders(message.data.userId);
-
                     RedisManager.getInstance().sendToApi(clientId, {
                         type: "OPEN_ORDERS",
-                        payload: openOrders
-                    }); 
+                        payload: allOpenOrders
+                    });
                 } catch(e) {
                     console.log(e);
                 }
@@ -164,6 +170,21 @@ export class Engine {
                             bids: [],
                             asks: []
                         }
+                    });
+                }
+                break;
+            case GET_BALANCE:
+                try {
+                    const balances = this.balances.get(message.data.userId) || {};
+                    RedisManager.getInstance().sendToApi(clientId, {
+                        type: "BALANCE",
+                        payload: balances
+                    });
+                } catch (e) {
+                    console.log(e);
+                    RedisManager.getInstance().sendToApi(clientId, {
+                        type: "BALANCE",
+                        payload: {}
                     });
                 }
                 break;
@@ -398,7 +419,7 @@ export class Engine {
                 available: 10000000,
                 locked: 0
             },
-            "TATA": {
+            "SOL": {
                 available: 10000000,
                 locked: 0
             }
@@ -409,7 +430,7 @@ export class Engine {
                 available: 10000000,
                 locked: 0
             },
-            "TATA": {
+            "SOL": {
                 available: 10000000,
                 locked: 0
             }
@@ -420,7 +441,7 @@ export class Engine {
                 available: 10000000,
                 locked: 0
             },
-            "TATA": {
+            "SOL": {
                 available: 10000000,
                 locked: 0
             }

@@ -27,8 +27,8 @@ async function main() {
                 console.log(data);
                 const price = data.data.price;
                 const timestamp = new Date(data.data.timestamp);
-                const query = 'INSERT INTO tata_prices (time, price) VALUES ($1, $2)';
-                const values = [timestamp, price];
+                const query = 'INSERT INTO tata_prices (time, price, volume, currency_code) VALUES ($1, $2, $3, $4)';
+                const values = [timestamp, price, data.data.quantity, data.data.market];
                 await pgClient.query(query, values);
             }
         }

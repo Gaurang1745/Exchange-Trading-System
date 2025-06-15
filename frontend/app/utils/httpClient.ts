@@ -27,6 +27,26 @@ export async function getTrades(market: string): Promise<Trade[]> {
     return response.data;
 }
 
+export async function getBalance(userId: string): Promise<Record<string, { available: number; locked: number }>> {
+    const response = await axios.get(`${BASE_URL}/balance?userId=${userId}`);
+    return response.data;
+}
+
+export async function getOpenOrders(userId: string, market?: string): Promise<any[]> {
+    const url = market
+        ? `${BASE_URL}/order/open?userId=${userId}&market=${market}`
+        : `${BASE_URL}/order/open?userId=${userId}`;
+    const response = await axios.get(url);
+    return response.data;
+}
+
+export async function cancelOrder(orderId: string, market: string): Promise<any> {
+    const response = await axios.delete(`${BASE_URL}/order`, {
+        data: { orderId, market }
+    });
+    return response.data;
+}
+
 export async function getKlines(market: string, interval: string, startTime: number, endTime: number): Promise<KLine[]> {
     const response = await axios.get(`${BASE_URL}/klines?symbol=${market}&interval=${interval}&startTime=${startTime}&endTime=${endTime}`);
     const data: KLine[] = response.data;

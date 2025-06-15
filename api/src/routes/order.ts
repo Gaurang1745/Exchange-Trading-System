@@ -33,12 +33,15 @@ orderRouter.delete("/", async (req, res) => {
 });
 
 orderRouter.get("/open", async (req, res) => {
+    const data: { userId: string; market?: string } = {
+        userId: req.query.userId as string,
+    };
+    if (req.query.market) {
+        data.market = req.query.market as string;
+    }
     const response = await RedisManager.getInstance().sendAndAwait({
         type: GET_OPEN_ORDERS,
-        data: {
-            userId: req.query.userId as string,
-            market: req.query.market as string
-        }
+        data
     });
     res.json(response.payload);
 });

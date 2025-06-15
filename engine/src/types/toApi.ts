@@ -33,4 +33,12 @@ export type MessageToApi = {
 } | {
     type: "OPEN_ORDERS",
     payload: Order[]
+} | {
+    type: "BALANCE",
+    payload: {
+        [key: string]: {
+            available: number;
+            locked: number;
+        }
+    }
 }

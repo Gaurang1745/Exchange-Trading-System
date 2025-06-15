@@ -60,12 +60,19 @@ export class ChartManager {
     this.chart = chart;
     this.candleSeries = chart.addCandlestickSeries();
 
-    this.candleSeries.setData(
-      initialData.map((data) => ({
+    const seen = new Set<number>();
+    const dedupedData = initialData
+      .map((data) => ({
         ...data,
-        time: (data.timestamp / 1000) as UTCTimestamp,
+        time: (Math.floor(data.timestamp / 1000)) as UTCTimestamp,
       }))
-    );
+      .filter((d) => {
+        if (seen.has(d.time as number)) return false;
+        seen.add(d.time as number);
+        return true;
+      });
+
+    this.candleSeries.setData(dedupedData);
   }
   public update(updatedPrice: any) {
     if (!this.lastUpdateTime) {
