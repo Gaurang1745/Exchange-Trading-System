@@ -1,0 +1,42 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+
+.DS_Store
+
+# dependencies
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.pnp.*
+.yarn/*
+
+# Build Outputs
+dist/
+build/
+out/
+.next/
+.vercel/
+
+# Environment Variables
+.env
+
+# Logs
+logs/
+*.log
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+coverage/
+
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+*.tgz
+
+*.pem
